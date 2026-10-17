@@ -31,8 +31,10 @@ RUN . /opt/miniforge/etc/profile.d/conda.sh \
  && export CUDA_HOME="$CONDA_PREFIX" \
  && cd SpatialLM && pip install -q poetry && poetry config virtualenvs.create false --local \
  && poetry install && poe install-sonata \
+ && pip uninstall -yq spconv-cu120 cumm-cu120 \
+ && pip install -q "spconv-cu124==2.3.8" "cumm-cu124>=0.7.11,<0.8" \
  && pip install -q matplotlib opencv-python-headless "huggingface_hub[cli]" \
- && python -c "import torch, flash_attn, spconv, torch_scatter; print('spatiallm env ok', torch.__version__)" \
+ && python -c "import torch, flash_attn, spconv, torch_scatter; assert spconv.__version__ >= '2.3.8', spconv.__version__; print('spatiallm env ok', torch.__version__, spconv.__version__)" \
  && conda clean -afy && rm -rf /root/.cache
 
 # --- SLAM3R (Python 3.11, torch 2.5.0 cu118, xformers, curope)
